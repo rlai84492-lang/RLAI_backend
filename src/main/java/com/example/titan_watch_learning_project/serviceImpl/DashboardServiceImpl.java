@@ -16,23 +16,6 @@
     import java.time.ZoneId;
     import java.util.*;
 
-    /**
-     * DashboardServiceImpl — ALL business logic lives here.
-     *
-     * Responsibilities:
-     *  ✅  Date range resolution (IST-aware)
-     *  ✅  flow key → SQL LIKE pattern (flowToPattern)
-     *  ✅  Post-query enrichment of sessions, leads, activity events
-     *  ✅  Collection / style / flow detection helpers
-     *  ✅  Activity icon / text / bg / color computation
-     *  ✅  Metrics calculation from raw COUNT maps
-     *  ✅  Hourly chart construction
-     *  ✅  Pagination result envelope building (getSessionsPaginated)
-     *  ✅  Sidebar counts aggregation (getFlowCounts)
-     *
-     *  ❌  No SQL queries — all data access goes through DashboardDataRepository
-     *  ❌  No HTTP concerns — controller handles those
-     */
     @Slf4j
     @Service
     @RequiredArgsConstructor

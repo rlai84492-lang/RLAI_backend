@@ -1,6 +1,7 @@
 package com.example.titan_watch_learning_project.entity;
 
 import com.example.titan_watch_learning_project.UserRole;
+import com.example.titan_watch_learning_project.util.AppTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -41,8 +42,8 @@ public class AdminUser {
 
     @PrePersist
     public void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.createdAt = AppTime.now();
+        this.updatedAt = AppTime.now();
 
         if (this.active == null) {
             this.active = true;
@@ -55,6 +56,6 @@ public class AdminUser {
 
     @PreUpdate
     public void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = AppTime.now();
     }
 }

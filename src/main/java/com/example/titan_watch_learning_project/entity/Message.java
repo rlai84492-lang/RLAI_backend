@@ -1,5 +1,6 @@
 package com.example.titan_watch_learning_project.entity;//package com.example.titan.entity;
 
+import com.example.titan_watch_learning_project.util.AppTime;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -42,7 +43,7 @@ public class Message {
 
     @Column(name = "sent_at")
     @Builder.Default
-    private LocalDateTime sentAt = LocalDateTime.now();
+    private LocalDateTime sentAt = AppTime.now();
 
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;

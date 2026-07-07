@@ -1,4 +1,5 @@
 package com.example.titan_watch_learning_project.entity;//package com.example.titan.entity;
+import com.example.titan_watch_learning_project.util.AppTime;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -56,11 +57,11 @@ public class Lead {
 
     @Column(name = "created_at")
     @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = AppTime.now();
 
     @Column(name = "updated_at")
     @Builder.Default
-    private LocalDateTime updatedAt = LocalDateTime.now();
+    private LocalDateTime updatedAt = AppTime.now();
 
     public enum LeadType   { CALLBACK, STORE_VISIT, WEBSITE }
     public enum LeadStatus { NEW, ASSIGNED, CONTACTED, CONVERTED, LOST }

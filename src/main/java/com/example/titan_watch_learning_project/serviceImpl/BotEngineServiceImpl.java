@@ -5,6 +5,7 @@ import com.example.titan_watch_learning_project.entity.Lead;
 import com.example.titan_watch_learning_project.entity.Message;
 import com.example.titan_watch_learning_project.repository.*;
 import com.example.titan_watch_learning_project.service.BotEngineService;
+import com.example.titan_watch_learning_project.util.AppTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.TaskScheduler;
@@ -212,8 +213,8 @@ private static final String STEP_BIRTHDAY_TDAY_GENDER_SELECTION_SENT = "BIRTHDAY
 
 
             // ✅ ADD THIS — Duplicate check
-            LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
-            LocalDateTime endOfDay   = LocalDateTime.now();
+            LocalDateTime startOfDay =  AppTime.today().atStartOfDay();
+            LocalDateTime endOfDay   = AppTime.now();
 
             boolean alreadyExists = leadRepository.existsByPhoneAndLeadTypeAndCreatedAtBetween(
                     phone, leadType, startOfDay, endOfDay);
@@ -3951,13 +3952,12 @@ private static final String STEP_BIRTHDAY_TDAY_GENDER_SELECTION_SENT = "BIRTHDAY
         if (value == null || value.isBlank()) {
             return "";
         }
-
         return value.trim()
                 .replace('’', '\'')
                 .toUpperCase(Locale.ENGLISH)
                 .replaceAll("[^A-Z0-9]+", "_")
                 .replaceAll("_+", "_")
-                .replaceAll("^_|_$", "");
+                .replaceAll("(?:^_)|(?:_$)", "");
     }
 
     private boolean isPayload(String cleanPayload, String... expectedPayloads) {
@@ -4153,7 +4153,7 @@ private LocalDate parseFlexibleDate(String text) {
 
         message.setStatus(Message.Status.RECEIVED);
         message.setStepName(sourceStep == null || sourceStep.isBlank() ? "INCOMING" : sourceStep);
-        message.setSentAt(LocalDateTime.now());
+        message.setSentAt(AppTime.now());
         messageRepository.save(message);
     }
 
@@ -4166,8 +4166,8 @@ private LocalDate parseFlexibleDate(String text) {
                     session.setCustomerId(customerId);
                     session.setCurrentStep(STEP_WELCOME);
                     session.setIsActive(true);
-                    session.setSessionStart(LocalDateTime.now());
-                    session.setLastActivity(LocalDateTime.now());
+                    session.setSessionStart(AppTime.now());
+                    session.setLastActivity(AppTime.now());
                     return botSessionRepository.save(session);
                 });
     }
@@ -4178,7 +4178,7 @@ private LocalDate parseFlexibleDate(String text) {
 
     private void saveStep(BotSession session, String step) {
         session.setCurrentStep(step);
-        session.setLastActivity(LocalDateTime.now());
+        session.setLastActivity(AppTime.now());
         botSessionRepository.save(session);
     }
 
@@ -4209,35 +4209,20 @@ private LocalDate parseFlexibleDate(String text) {
     // ---------------------------------------------------------------------
     // Interface methods / welcome fallback
     // ---------------------------------------------------------------------
-
-    @Override
-    public void sendWelcomeMessage(String phone, String customerName, BotSession session) {
-        handleWelcome(phone, customerName, session);
-    }
-
-    @Override
-    public void sendBirthdayDayMessage(String phone, String customerName, BotSession session) {
-        String firstName = getFirstName(customerName);
-        sendBirthdayTDayBenefitIntro(phone, firstName);
-        saveStep(session, STEP_BIRTHDAY_TDAY_TEMPLATE_SENT);
-    }
-
-//    private void handleWelcome(String phone, String customerName, BotSession session) {
-//        String name = customerName == null || customerName.isBlank() ? "there" : customerName;
 //
-//        karixApiService.sendButtonMessage(
-//                phone,
-//                "Happy to hear from you, *" + name + "!* 🎂\n\n"
-//                        + "Your birthday month is here — and we've put together something from the Titan collection just for you.\n\n"
-//                        + "What would you like to do?",
-//                List.of(
-//                        Map.of("title", "Find my watch", "payload", "FIND_BIRTHDAY_WATCH"),
-//                        Map.of("title", "Birthday offers", "payload", "BIRTHDAY_OFFERS")
-//                )
-//        );
-//
-//        saveStep(session, STEP_WELCOME_SENT);
+//    @Override
+//    public void sendWelcomeMessage(String phone, String customerName, BotSession session) {
+//        handleWelcome(phone, customerName, session);
 //    }
+//
+//    @Override
+//    public void sendBirthdayDayMessage(String phone, String customerName, BotSession session) {
+//        String firstName = getFirstName(customerName);
+//        sendBirthdayTDayBenefitIntro(phone, firstName);
+//        saveStep(session, STEP_BIRTHDAY_TDAY_TEMPLATE_SENT);
+//    }
+
+
 
 
         private void handleWelcome(String phone, String customerName, BotSession session) {

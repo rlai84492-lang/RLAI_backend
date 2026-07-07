@@ -1,5 +1,6 @@
 package com.example.titan_watch_learning_project.entity;//package com.example.titan.entity;
 
+import com.example.titan_watch_learning_project.util.AppTime;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -46,11 +47,11 @@ public class BotSession {
 
     @Column(name = "session_start")
     @Builder.Default
-    private LocalDateTime sessionStart = LocalDateTime.now();
+    private LocalDateTime sessionStart = AppTime.now();
 
     @Column(name = "last_activity")
     @Builder.Default
-    private LocalDateTime lastActivity = LocalDateTime.now();
+    private LocalDateTime lastActivity = AppTime.now();
 
     @Column(name = "is_active")
     @Builder.Default

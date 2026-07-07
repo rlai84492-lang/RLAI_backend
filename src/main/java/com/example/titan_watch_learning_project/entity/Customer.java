@@ -1,5 +1,6 @@
 package com.example.titan_watch_learning_project.entity;//package com.example.titan.entity;
 
+import com.example.titan_watch_learning_project.util.AppTime;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -53,7 +54,7 @@ public class Customer {
 
     @Column(name = "created_at")
     @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = AppTime.now();
 
 
 

@@ -1,6 +1,7 @@
 package com.example.titan_watch_learning_project.repository;
 
 import com.example.titan_watch_learning_project.dto.DashboardResponse;
+import com.example.titan_watch_learning_project.util.AppTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -735,7 +736,7 @@ public class DashboardDataRepository {
     /** Formats a TIMESTAMP column as an ISO datetime string. */
     private String toIso(ResultSet rs, String column) {
         try { return ISO.format(rs.getTimestamp(column).toLocalDateTime()); }
-        catch (Exception e) { return ISO.format(LocalDateTime.now()); }
+        catch (Exception e) { return ISO.format(AppTime.now()); }
     }
 
 

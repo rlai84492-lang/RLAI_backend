@@ -84,18 +84,7 @@ public class AppConfig implements WebMvcConfigurer {
                                 "/api/webhook/**"
                         ).permitAll()
 
-                        // Dashboard currently public because login functionality is ignored for now
-//                        .requestMatchers(
-//                                "/api/dashboard",
-//                                "/api/dashboard/**",
-//                                "/api/bot-sessions",
-//                                "/api/bot-sessions/**",
-//                                "/api/leads",
-//                                "/api/leads/**",
-//                                "/api/auth/me",
-//                                "/api/auth/users",
-//                                "/api/auth/users/**"
-//                        ).hasRole("ADMIN")
+
 
                                 // NEW:
                                 .requestMatchers(
@@ -124,10 +113,10 @@ public class AppConfig implements WebMvcConfigurer {
         return http.build();
     }
 
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-
         config.setAllowedOrigins(getAllowedOriginsList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
@@ -136,39 +125,12 @@ public class AppConfig implements WebMvcConfigurer {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
-
-        CorsConfiguration webhookConfig = new CorsConfiguration();
-        webhookConfig.setAllowedOrigins(List.of("*"));
-        webhookConfig.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
-        webhookConfig.setAllowedHeaders(List.of("*"));
-        webhookConfig.setAllowCredentials(false);
-
-        source.registerCorsConfiguration("/webhook", webhookConfig);
-        source.registerCorsConfiguration("/webhook/**", webhookConfig);
-        source.registerCorsConfiguration("/api/webhook", webhookConfig);
-        source.registerCorsConfiguration("/api/webhook/**", webhookConfig);
-
+        // webhook block hata diya — Karix seedha server-to-server call karta hai, CORS yahan lagu nahi hota
         return source;
     }
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .allowedOrigins(getAllowedOriginsArray())
-                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .exposedHeaders("Authorization");
 
-        registry.addMapping("/webhook")
-                .allowedOrigins("*")
-                .allowedMethods("POST", "GET", "OPTIONS")
-                .allowedHeaders("*");
 
-        registry.addMapping("/webhook/**")
-                .allowedOrigins("*")
-                .allowedMethods("POST", "GET", "OPTIONS")
-                .allowedHeaders("*");
-    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

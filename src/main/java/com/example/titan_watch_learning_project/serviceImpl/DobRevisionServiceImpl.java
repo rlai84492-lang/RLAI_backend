@@ -13,16 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * DobRevisionServiceImpl — ALL business logic lives here.
- *
- *  ✅  Date range resolution (IST-aware)
- *  ✅  Knowledge of which step-names mean "pending DOB/date correction"
- *  ✅  Response shaping (pending + filled + counts in one envelope)
- *
- *  ❌  No SQL — all data access goes through DobRevisionDataRepository
- *  ❌  No HTTP concerns — controller handles those
- */
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
