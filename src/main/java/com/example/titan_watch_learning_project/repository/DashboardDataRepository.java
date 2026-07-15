@@ -883,7 +883,22 @@ public class DashboardDataRepository {
     }
 
 
-
+    public long countBroadCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
+        String sql =
+                "SELECT COUNT(DISTINCT phone) FROM bot_sessions " +
+                        "WHERE current_step LIKE ? " +
+                        "AND ( " +
+                        "    current_step LIKE '%CATALOGUE%' " +
+                        " OR current_step LIKE '%MEN_BRAND_CAROUSEL%' " +
+                        " OR current_step LIKE '%WOMEN_BRAND_CAROUSEL%' " +
+                        " OR current_step LIKE '%OFFER_SENT%' " +
+                        " OR current_step LIKE '%STORE_VISIT%' " +
+                        " OR current_step LIKE '%CALLBACK_CONFIRMED%' " +
+                        ") " +
+                        "AND last_activity >= ? AND last_activity < ?";
+        Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
+        return c != null ? c : 0L;
+    }
 
 
 }

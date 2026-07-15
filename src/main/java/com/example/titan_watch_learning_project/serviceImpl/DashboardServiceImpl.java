@@ -608,13 +608,13 @@
             System.out.println(delivered + "delivered" + sent + "sent");
 
             long activeSessions = sm.getOrDefault("active",    0L);
-            long catalogueViews = sm.getOrDefault("catalogue", 0L);
+//            long catalogueViews = sm.getOrDefault("catalogue", 0L);
 //            long completedFlows = sm.getOrDefault("completed", 0L);
-            long completedFlows = repo.countCompletedFlows(pattern, from, to);
-            int completionRate = pct(completedFlows, delivered);
+//            long completedFlows = repo.countCompletedFlows(pattern, from, to);
+//            int completionRate = pct(completedFlows, delivered);
 
 
-            System.out.println("completedFlows: " + completedFlows);
+
 
 
             long callbackLeads  = lm.getOrDefault("callback",    0L);
@@ -629,6 +629,15 @@
             System.out.println(totalLeads  + "Total Leads");
 
             double conversionRate = pctFloat(totalLeads, delivered);
+
+            // Completion Rate = Callback + StoreVisit + Explore Collection
+//            long catalogueViews = repo.countCatalogueViews(pattern, from, to);
+            long completedFlows = repo.countBroadCompletedFlows(pattern, from, to);
+            int completionRate  = pct(completedFlows, delivered);
+
+
+
+            System.out.println("completedFlows: " + completedFlows);
 
 
             // ── "Opens" aur "Clicks" genuinely messages table se ──
@@ -650,7 +659,7 @@
                     .clickRate(clickRate)
                     .callbackRequests(callbackLeads)
                     .storeVisitRequests(storeVisits)
-                    .catalogueViews(catalogueViews)
+//                    .catalogueViews(catalogueViews)
                     .completionRate(completionRate)
                     // Legacy backward-compat fields
                     .totalReached(sent)                  // ★ FIX: same yahan bhi — "sent" use karo
