@@ -438,13 +438,15 @@ public class DashboardDataRepository {
     /** COUNT of delivered outbound messages in the given flow + date window.
      *  Includes both 'DELIVERED' and 'READ' status — a message must pass
      *  through DELIVERED before it can become READ, so both count as delivered. */
+    // ✅ NAYA:
     public long countDeliveredMessages(String stepPattern, LocalDateTime from, LocalDateTime to) {
         try {
             String sql =
                     "SELECT COUNT(*) FROM messages m " +
-                            "JOIN bot_sessions bs ON bs.phone = m.phone " +
-                            "WHERE bs.current_step LIKE ? " +
-                            "  AND m.status IN ('DELIVERED', 'READ') AND m.direction = 'OUTBOUND' " +
+                            "WHERE m.direction = 'OUTBOUND' " +
+                            "  AND m.message_type = 'TEMPLATE' " +
+                            "  AND m.step_name LIKE ? " +
+                            "  AND m.status IN ('DELIVERED', 'READ') " +
                             "  AND m.sent_at >= ? AND m.sent_at < ?";
             Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
             return c != null ? c : 0L;
@@ -455,13 +457,30 @@ public class DashboardDataRepository {
     }
 
     /** COUNT of all outbound messages in the given flow + date window. */
+//    public long countSentMessages(String stepPattern, LocalDateTime from, LocalDateTime to) {
+//        try {
+//            String sql =
+//                    "SELECT COUNT(*) FROM messages m " +
+//                            "JOIN bot_sessions bs ON bs.phone = m.phone " +
+//                            "WHERE bs.current_step LIKE ? " +
+//                            "  AND m.direction = 'OUTBOUND' " +
+//                            "  AND m.sent_at >= ? AND m.sent_at < ?";
+//            Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
+//            return c != null ? c : 0L;
+//        } catch (Exception e) {
+//            log.warn("countSentMessages failed: {}", e.getMessage());
+//            return 0L;
+//        }
+//    }
+
+
     public long countSentMessages(String stepPattern, LocalDateTime from, LocalDateTime to) {
         try {
             String sql =
                     "SELECT COUNT(*) FROM messages m " +
-                            "JOIN bot_sessions bs ON bs.phone = m.phone " +
-                            "WHERE bs.current_step LIKE ? " +
-                            "  AND m.direction = 'OUTBOUND' " +
+                            "WHERE m.direction = 'OUTBOUND' " +
+                            "  AND m.message_type = 'TEMPLATE' " +          // ← YE LINE ADD KARO
+                            "  AND m.step_name LIKE ? " +                    // ← JOIN hatao, step_name use karo
                             "  AND m.sent_at >= ? AND m.sent_at < ?";
             Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
             return c != null ? c : 0L;
@@ -754,9 +773,10 @@ public class DashboardDataRepository {
         try {
             String sql =
                     "SELECT COUNT(*) FROM messages m " +
-                            "JOIN bot_sessions bs ON bs.phone = m.phone " +
-                            "WHERE bs.current_step LIKE ? " +
-                            "  AND m.status = 'READ' AND m.direction = 'OUTBOUND' " +
+                            "WHERE m.direction = 'OUTBOUND' " +
+                            "  AND m.message_type = 'TEMPLATE' " +
+                            "  AND m.step_name LIKE ? " +
+                            "  AND m.status = 'READ' " +
                             "  AND m.sent_at >= ? AND m.sent_at < ?";
             Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
             return c != null ? c : 0L;

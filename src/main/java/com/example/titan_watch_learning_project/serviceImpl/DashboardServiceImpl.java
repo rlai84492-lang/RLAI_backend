@@ -52,6 +52,19 @@
          *  4. Fetch capped display lists and enrich each item
          *  5. Build and return DashboardResponse
          */
+
+// ✅ NAYA (frontend wali exact keys):
+        private String flowToTemplatePattern(String flow) {
+            return switch (flow) {
+                case "bday_t10"  -> "tw_bday_t";
+                case "bday_t0"   -> "tw_bday";
+                case "anniv_t10" -> "tw_anniv_t";
+                case "anniv_t0"  -> "tw_anniv";
+                default          -> "tw_%";      // all flows
+            };
+        }
+
+
         @Override
         public DashboardResponse getDashboardDataByFlow(
                 String flow, String range, String startDate, String endDate) {
@@ -67,8 +80,12 @@
             Map<String, Long> sm = repo.getSessionMetrics(pattern, from, to);
             Map<String, Long> lm = repo.getLeadMetrics(flow, pattern, from, to);
 
-            long delivered = repo.countDeliveredMessages(pattern, from, to);
-            long sent      = repo.countSentMessages(pattern, from, to);
+
+            // ✅ NAYA (ek variable banao, dono mein use karo):
+            String tpl = flowToTemplatePattern(flow);
+            long delivered = repo.countDeliveredMessages(tpl, from, to);
+            long sent      = repo.countSentMessages(tpl, from, to);
+
 
             // ── Display lists (capped at MAX_SESSION/LEAD_ROWS) + enrichment ──
             List<DashboardResponse.SessionDto> sessions =
@@ -95,8 +112,7 @@
                     .leads(leads)
                     .totalSessions(sm.getOrDefault("total", (long) sessions.size()))
                     .totalLeads(lm.getOrDefault("total",    (long) leads.size()))
-//                    .metrics(buildMetrics(sm, lm, delivered, sent))
-                        .metrics(buildMetrics(sm, lm, delivered, sent, pattern, from, to))
+                        .metrics(buildMetrics(sm, lm, delivered, sent, pattern,tpl, from, to))
 
                     .hourly(buildHourlyMessages())
                     .collData(repo.getCollectionSplit(pattern, from, to))
@@ -491,111 +507,6 @@
         // ── METRICS — built from COUNT maps, not list iteration ─────
         // ════════════════════════════════════════════════════════════
 
-        /**
-         * Builds all 8 primary metric tiles + legacy compat fields.
-         * Numbers come from pre-computed COUNT maps — no sessions/leads lists needed.
-         */
-//        private DashboardResponse.MetricsDto buildMetrics(
-//                Map<String, Long> sm, Map<String, Long> lm,
-//                long delivered, long sent) {
-//
-//            long messagesSent   = sm.getOrDefault("total",     0L);
-//            long activeSessions = sm.getOrDefault("active",    0L);
-//            long replied        = sm.getOrDefault("replied",   0L);
-//            long catalogueViews = sm.getOrDefault("catalogue", 0L);
-//            long completedFlows = sm.getOrDefault("completed", 0L);
-//
-//
-//            long callbackLeads  = lm.getOrDefault("callback",    0L);
-//            long storeVisits    = lm.getOrDefault("store_visit", 0L);
-//            long newLeads       = lm.getOrDefault("new_count",   0L);
-//            long converted      = lm.getOrDefault("converted",   0L);
-//
-//            int deliveryRate   = pct(delivered, sent);          // ← sent = DISTINCT phones now ✅
-//            int openRate       = pct(replied, delivered);        // ★ FIX: replied/delivered (not /messagesSent)
-//            int clickRate      = pct(callbackLeads + storeVisits, delivered); // ★ FIX: /delivered
-//            int completionRate = pct(completedFlows, delivered); // ★ FIX: /delivered
-//            int conversionRate = pct(converted, delivered);      // ★ FIX: /delivered
-//
-//
-//            System.out.println(deliveryRate + " " + openRate + " " + clickRate + " " + completionRate + " " + conversionRate + "tested" );
-//
-//            return DashboardResponse.MetricsDto.builder()
-//                    // 8 primary KPI tiles
-//                    .messagesSent(messagesSent)
-//                    .deliveryRate(deliveryRate)
-//                    .openRate(openRate)
-//                    .clickRate(clickRate)
-//                    .callbackRequests(callbackLeads)
-//                    .storeVisitRequests(storeVisits)
-//                    .catalogueViews(catalogueViews)
-//                    .completionRate(completionRate)
-//                    // Legacy backward-compat fields
-//                    .totalReached(messagesSent)
-//                    .activeSessions(activeSessions)
-//                    .callbackLeads(callbackLeads)
-//                    .storeVisits(storeVisits)
-//                    .completedFlows(completedFlows)
-//                    .newLeads(newLeads)
-//                    .converted(converted)
-//                    .conversionRate(conversionRate)
-//                    .build();
-//        }
-
-
-
-//        private DashboardResponse.MetricsDto buildMetrics(
-//                Map<String, Long> sm, Map<String, Long> lm,
-//                long delivered, long sent,
-//                String pattern, LocalDateTime from, LocalDateTime to) {
-//
-//            long messagesSent   = sm.getOrDefault("total",     0L);
-//            long activeSessions = sm.getOrDefault("active",    0L);
-//            long catalogueViews = sm.getOrDefault("catalogue", 0L);
-//            long completedFlows = sm.getOrDefault("completed", 0L);
-//
-//            long callbackLeads  = lm.getOrDefault("callback",    0L);
-//            long storeVisits    = lm.getOrDefault("store_visit", 0L);
-//            long newLeads       = lm.getOrDefault("new_count",   0L);
-//            long converted      = lm.getOrDefault("converted",   0L);
-//
-//            // ── NAYA — "Opens" aur "Clicks" genuinely messages table se ──
-//            // (session-based "replied" ki jagah, taaki concept sahi match kare)
-//            long readMessages = repo.countReadMessages(pattern, from, to);
-//            long buttonClicks = repo.countButtonClicks(pattern, from, to);
-//
-//            int deliveryRate   = pct(delivered, sent);                          // Delivered / Sent
-//            int openRate       = pct(readMessages, delivered);                  // Opens / Delivered
-//            int clickRate      = pct(buttonClicks, delivered);                  // Clicks / Delivered
-//            int completionRate = pct(completedFlows, delivered);                // Completed / Delivered
-//            int conversionRate = pct(converted, delivered);                     // Converted / Delivered
-//
-//
-//            System.out.println(delivered + deliveryRate +  " messages sent" + openRate + clickRate + completionRate + conversionRate);
-//
-//
-//            return DashboardResponse.MetricsDto.builder()
-//                    // 8 primary KPI tiles
-//                    .messagesSent(messagesSent)
-//                    .deliveryRate(deliveryRate)
-//                    .openRate(openRate)
-//                    .clickRate(clickRate)
-//                    .callbackRequests(callbackLeads)
-//                    .storeVisitRequests(storeVisits)
-//                    .catalogueViews(catalogueViews)
-//                    .completionRate(completionRate)
-//                    // Legacy backward-compat fields
-//                    .totalReached(messagesSent)
-//                    .activeSessions(activeSessions)
-//                    .callbackLeads(callbackLeads)
-//                    .storeVisits(storeVisits)
-//                    .completedFlows(completedFlows)
-//                    .newLeads(newLeads)
-//                    .converted(converted)
-//                    .conversionRate(conversionRate)
-//                    .build();
-//        }
-
 
 
 
@@ -603,19 +514,11 @@
         private DashboardResponse.MetricsDto buildMetrics(
                 Map<String, Long> sm, Map<String, Long> lm,
                 long delivered, long sent,
-                String pattern, LocalDateTime from, LocalDateTime to) {
+                String pattern,String tpl, LocalDateTime from, LocalDateTime to) {
 
             System.out.println(delivered + "delivered" + sent + "sent");
 
             long activeSessions = sm.getOrDefault("active",    0L);
-//            long catalogueViews = sm.getOrDefault("catalogue", 0L);
-//            long completedFlows = sm.getOrDefault("completed", 0L);
-//            long completedFlows = repo.countCompletedFlows(pattern, from, to);
-//            int completionRate = pct(completedFlows, delivered);
-
-
-
-
 
             long callbackLeads  = lm.getOrDefault("callback",    0L);
             long storeVisits    = lm.getOrDefault("store_visit", 0L);
@@ -629,20 +532,18 @@
             System.out.println(totalLeads  + "Total Leads");
 
             double conversionRate = pctFloat(totalLeads, delivered);
-
-            // Completion Rate = Callback + StoreVisit + Explore Collection
-//            long catalogueViews = repo.countCatalogueViews(pattern, from, to);
             long completedFlows = repo.countBroadCompletedFlows(pattern, from, to);
-            int completionRate  = pct(completedFlows, delivered);
+            double completionRate  = pct(completedFlows, delivered);
 
 
 
-            System.out.println("completedFlows: " + completedFlows);
+
+            System.out.println("completedFlows: " + completedFlows + completionRate);
 
 
             // ── "Opens" aur "Clicks" genuinely messages table se ──
             // (session-based "replied" ki jagah, taaki concept sahi match kare)
-            long readMessages = repo.countReadMessages(pattern, from, to);
+            long readMessages = repo.countReadMessages(tpl, from, to);
             long buttonClicks = repo.countButtonClicks(pattern, from, to);
 
             int deliveryRate   = pct(delivered, sent);                          // Delivered / Sent
@@ -668,6 +569,8 @@
                     .storeVisits(storeVisits)
                     .completedFlows(completedFlows)
                     .newLeads(newLeads)
+                    .deliveredCount(delivered)
+
 //                    .converted(converted)
                     .conversionRate(conversionRate)
                     .build();

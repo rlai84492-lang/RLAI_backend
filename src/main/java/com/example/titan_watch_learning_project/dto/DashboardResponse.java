@@ -79,8 +79,12 @@ public class DashboardResponse {
         private int  clickRate;
         private long callbackRequests;
         private long storeVisitRequests;
+        private long deliveredCount;   // getter/setter bhi
         private long catalogueViews;
-        private int  completionRate;
+//        private int  completionRate;
+private double completionRate;
+
+
 
         // Legacy / backward compat
         private long totalReached;
