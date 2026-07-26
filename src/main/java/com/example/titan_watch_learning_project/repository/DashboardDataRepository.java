@@ -923,42 +923,62 @@ public class DashboardDataRepository {
 
 
     // ✅ AND condition — messages table से
-    public long countTrulyCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
-        String base = stepPattern.replace("%", "").trim();
+//    public long countTrulyCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
+//        String base = stepPattern.replace("%", "").trim();
+//
+//        String sql =
+//                "SELECT COUNT(DISTINCT phone) FROM messages " +
+//                        "WHERE sent_at >= ? AND sent_at < ? " +
+//
+//                        "AND phone IN (" +
+//                        "  SELECT DISTINCT phone FROM messages WHERE step_name IN (?,?) " +
+//                        "  AND sent_at >= ? AND sent_at < ?" +
+//                        ") " +
+//
+//                        "AND phone IN (" +
+//                        "  SELECT DISTINCT phone FROM messages WHERE step_name = ? " +
+//                        "  AND sent_at >= ? AND sent_at < ?" +
+//                        ") " +
+//
+//                        "AND phone IN (" +
+//                        "  SELECT DISTINCT phone FROM messages WHERE step_name = ? " +
+//                        "  AND sent_at >= ? AND sent_at < ?" +
+//                        ") " +
+//
+//                        "AND phone IN (" +
+//                        "  SELECT DISTINCT phone FROM messages WHERE step_name IN (?,?) " +
+//                        "  AND sent_at >= ? AND sent_at < ?" +
+//                        ")";
+//
+//        Long c = jdbcTemplate.queryForObject(sql, Long.class,
+//                from, to,
+//                base + "_MEN_BRAND_CAROUSEL_SENT",
+//                base + "_WOMEN_BRAND_CAROUSEL_SENT", from, to,
+//                base + "_CATALOGUE_FOLLOW_UP_SENT", from, to,
+//                base + "_OFFER_SENT", from, to,
+//                base + "_STORE_VISIT_SENT",
+//                base + "_CALLBACK_CONFIRMED", from, to
+//        );
+//        return c != null ? c : 0L;
+//    }
 
+
+
+
+    public long countBroadCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
         String sql =
-                "SELECT COUNT(DISTINCT phone) FROM messages " +
-                        "WHERE sent_at >= ? AND sent_at < ? " +
-
-                        "AND phone IN (" +
-                        "  SELECT DISTINCT phone FROM messages WHERE step_name IN (?,?) " +
-                        "  AND sent_at >= ? AND sent_at < ?" +
+                "SELECT COUNT(DISTINCT phone) FROM bot_sessions " +
+                        "WHERE current_step LIKE ? " +
+                        "AND (" +
+                        "    current_step LIKE '%CAROUSEL%'" +
+                        " OR current_step LIKE '%CATALOGUE%'" +
+                        " OR current_step LIKE '%OFFER%'" +
+                        " OR current_step LIKE '%STORE_VISIT%'" +
+                        " OR current_step LIKE '%CALLBACK%'" +
                         ") " +
+                        "AND last_activity >= ? AND last_activity < ?";
 
-                        "AND phone IN (" +
-                        "  SELECT DISTINCT phone FROM messages WHERE step_name = ? " +
-                        "  AND sent_at >= ? AND sent_at < ?" +
-                        ") " +
-
-                        "AND phone IN (" +
-                        "  SELECT DISTINCT phone FROM messages WHERE step_name = ? " +
-                        "  AND sent_at >= ? AND sent_at < ?" +
-                        ") " +
-
-                        "AND phone IN (" +
-                        "  SELECT DISTINCT phone FROM messages WHERE step_name IN (?,?) " +
-                        "  AND sent_at >= ? AND sent_at < ?" +
-                        ")";
-
-        Long c = jdbcTemplate.queryForObject(sql, Long.class,
-                from, to,
-                base + "_MEN_BRAND_CAROUSEL_SENT",
-                base + "_WOMEN_BRAND_CAROUSEL_SENT", from, to,
-                base + "_CATALOGUE_FOLLOW_UP_SENT", from, to,
-                base + "_OFFER_SENT", from, to,
-                base + "_STORE_VISIT_SENT",
-                base + "_CALLBACK_CONFIRMED", from, to
-        );
+        Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
         return c != null ? c : 0L;
     }
 }

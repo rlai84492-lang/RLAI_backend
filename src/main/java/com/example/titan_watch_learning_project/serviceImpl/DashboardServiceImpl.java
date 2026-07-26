@@ -536,7 +536,11 @@
 //            double completionRate  = pctFloat(completedFlows, delivered);
 
             // ✅ Completion = Store Visit + Callback (final steps = all steps done)
-            long completedFlows   = storeVisits + callbackLeads;   // leads table se
+//            long completedFlows   = storeVisits + callbackLeads;   // leads table se
+//            double completionRate = pctFloat(completedFlows, delivered);
+
+            // Users who reached: Carousel OR Catalogue OR Offer OR StoreVisit OR Callback
+            long completedFlows   = repo.countBroadCompletedFlows(pattern, from, to);
             double completionRate = pctFloat(completedFlows, delivered);
 
 
