@@ -532,13 +532,31 @@
             System.out.println(totalLeads  + "Total Leads");
 
             double conversionRate = pctFloat(totalLeads, delivered);
-            long completedFlows = repo.countBroadCompletedFlows(pattern, from, to);
-            double completionRate  = pct(completedFlows, delivered);
+//            long completedFlows = repo.countTrulyCompletedFlows(pattern, from, to);
+//            double completionRate  = pctFloat(completedFlows, delivered);
+
+            // ✅ Completion = Store Visit + Callback (final steps = all steps done)
+            long completedFlows   = storeVisits + callbackLeads;   // leads table se
+            double completionRate = pctFloat(completedFlows, delivered);
 
 
 
 
-            System.out.println("completedFlows: " + completedFlows + completionRate);
+// buildMetrics() में यह print add करो:
+            System.out.println("=== COMPLETION DEBUG ===");
+            System.out.println("completedFlows: " + completedFlows);
+            System.out.println("delivered: " + delivered);
+            System.out.println("completionRate raw: " + pctFloat(completedFlows, delivered));
+            System.out.println("========================");
+
+
+
+
+            // buildMetrics() के शुरू में:
+            System.out.println("=== DATE RANGE DEBUG ===");
+            System.out.println("from: " + from);
+            System.out.println("to: " + to);
+            System.out.println("========================");
 
 
             // ── "Opens" aur "Clicks" genuinely messages table se ──
