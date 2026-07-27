@@ -2851,18 +2851,6 @@ private static final String STEP_BIRTHDAY_TDAY_GENDER_SELECTION_SENT = "BIRTHDAY
             }
 
 
-//            Just I do comment couple
-//            if (isPayload(cleanPayload,
-//                    "ANNIVERSARY_TDAY_COUPLE_WATCHES",
-//                    "COUPLE_WATCHES",
-//                    "COUPLE_WATCHES_💍",
-//                    "COUPLE")) {
-//                sendAnniversaryTDayCoupleWatchesCatalogue(phone, firstName);
-//                session.setSelectedCollection(BotSession.Collection.COUPLES);
-//                saveStep(session, STEP_ANNIVERSARY_TDAY_COUPLE_CATALOGUE_SENT);
-//                scheduleAnniversaryTDayCollectionCatalogueFollowUp(phone, firstName);
-//                return true;
-//            }
 
             // Carousel explore / callback
             if (isExploreCarouselPayload(cleanPayload)) {
@@ -3274,7 +3262,7 @@ private static final String STEP_BIRTHDAY_TDAY_GENDER_SELECTION_SENT = "BIRTHDAY
         );
     }
 
-    private void sendAnniversaryT10DateCorrectionAsk(String phone, String firstName) {
+        private void sendAnniversaryT10DateCorrectionAsk(String phone, String firstName) {
         karixApiService.sendTextMessage(
                 phone,
                 "No worries, " + firstName + "!\n"

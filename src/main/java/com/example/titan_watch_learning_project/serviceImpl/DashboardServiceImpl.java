@@ -5,6 +5,7 @@
     import com.example.titan_watch_learning_project.repository.DashboardDataRepository;
     import com.example.titan_watch_learning_project.repository.LeadRepository;
     import com.example.titan_watch_learning_project.service.DashboardService;
+    import com.example.titan_watch_learning_project.util.AppTime;
     import lombok.RequiredArgsConstructor;
     import lombok.extern.slf4j.Slf4j;
     import org.springframework.data.domain.Page;
@@ -74,7 +75,15 @@
             LocalDateTime   to      = dt[1];
             String          pattern = flowToPattern(flow);
 
-            log.info("Dashboard → flow={} range={} from={} to={}", flow, range, from, to);
+//            log.info("Dashboard → flow={} range={} from={} to={}", flow, range, from, to);
+
+            // buildMetrics() के शुरू में:
+            System.out.println("=== DATE RANGE DEBUG ===");
+            System.out.println("from: " + from);
+            System.out.println("to: " + to);
+
+            System.out.println("range: " + range);
+            System.out.println("========================");
 
             // ── Aggregate metrics (fast COUNT queries — no row fetching) ──
             Map<String, Long> sm = repo.getSessionMetrics(pattern, from, to);
@@ -85,7 +94,7 @@
             String tpl = flowToTemplatePattern(flow);
             long delivered = repo.countDeliveredMessages(tpl, from, to);
             long sent      = repo.countSentMessages(tpl, from, to);
-
+            System.out.println(delivered + "hjvnbws");
 
             // ── Display lists (capped at MAX_SESSION/LEAD_ROWS) + enrichment ──
             List<DashboardResponse.SessionDto> sessions =
@@ -265,37 +274,74 @@
          *
          * Previously duplicated in DashboardController as resolveSessionDates() — removed from there.
          */
+//        private LocalDateTime[] resolveDateTimeRange(String range, String startDate, String endDate) {
+//            LocalDate today = LocalDate.now(IST);   // ← IST, not UTC
+//
+//            LocalDate fromDate;
+//            LocalDate toDate;
+//
+//            switch (range == null ? "today" : range) {
+//                case "7days"  -> { fromDate = today.minusDays(6);  toDate = today; }
+//                case "30days" -> { fromDate = today.minusDays(29); toDate = today; }
+//                case "custom" -> {
+//                    try {
+//                        fromDate = (startDate != null && !startDate.isBlank())
+//                                ? LocalDate.parse(startDate) : today;
+//                        toDate   = (endDate != null && !endDate.isBlank())
+//                                ? LocalDate.parse(endDate)   : today;
+//                    } catch (Exception ex) {
+//                        log.warn("Invalid custom date range startDate={} endDate={}, falling back to today",
+//                                startDate, endDate);
+//                        fromDate = today;
+//                        toDate   = today;
+//                    }
+//                }
+//                default -> { fromDate = today; toDate = today; }   // "today"
+//            }
+//
+//            return new LocalDateTime[]{
+//                    fromDate.atStartOfDay(),            // 00:00:00 — inclusive
+//                    toDate.plusDays(1).atStartOfDay()   // 00:00:00 next day — exclusive
+//            };
+//        }
+
+
+
         private LocalDateTime[] resolveDateTimeRange(String range, String startDate, String endDate) {
-            LocalDate today = LocalDate.now(IST);   // ← IST, not UTC
+            LocalDate today = AppTime.now().toLocalDate();
+            LocalDate startDay;
+            LocalDate endDayExclusive;   // hamesha "aakhri din + 1" (exclusive)
 
-            LocalDate fromDate;
-            LocalDate toDate;
+            String r = (range == null) ? "" : range.trim().toLowerCase();
 
-            switch (range == null ? "today" : range) {
-                case "7days"  -> { fromDate = today.minusDays(6);  toDate = today; }
-                case "30days" -> { fromDate = today.minusDays(29); toDate = today; }
-                case "custom" -> {
-                    try {
-                        fromDate = (startDate != null && !startDate.isBlank())
-                                ? LocalDate.parse(startDate) : today;
-                        toDate   = (endDate != null && !endDate.isBlank())
-                                ? LocalDate.parse(endDate)   : today;
-                    } catch (Exception ex) {
-                        log.warn("Invalid custom date range startDate={} endDate={}, falling back to today",
-                                startDate, endDate);
-                        fromDate = today;
-                        toDate   = today;
-                    }
+            if ("custom".equals(r) && startDate != null && !startDate.isBlank()
+                    && endDate   != null && !endDate.isBlank()) {
+                try {
+                    startDay        = LocalDate.parse(startDate.trim());
+                    endDayExclusive = LocalDate.parse(endDate.trim()).plusDays(1);   // end din poora include
+                } catch (Exception e) {
+                    log.warn("Invalid custom dates start={} end={} — falling back to 30 days", startDate, endDate);
+                    startDay        = today.minusDays(30);
+                    endDayExclusive = today.plusDays(1);
                 }
-                default -> { fromDate = today; toDate = today; }   // "today"
+            } else {
+                switch (r) {
+                    case "today"  -> { startDay = today;               endDayExclusive = today.plusDays(1); }
+                    case "7days"  -> { startDay = today.minusDays(7);  endDayExclusive = today.plusDays(1); } // 1 hafta peeche se aaj tak
+                    case "30days" -> { startDay = today.minusDays(30); endDayExclusive = today.plusDays(1); } // 1 mahina peeche se aaj tak
+                    default       -> { startDay = today.minusDays(30); endDayExclusive = today.plusDays(1); }
+                }
             }
 
-            return new LocalDateTime[]{
-                    fromDate.atStartOfDay(),            // 00:00:00 — inclusive
-                    toDate.plusDays(1).atStartOfDay()   // 00:00:00 next day — exclusive
-            };
-        }
+            // Safety: ulta select ho to swap
+            if (startDay.isAfter(endDayExclusive.minusDays(1))) {
+                LocalDate tmp   = startDay;
+                startDay        = endDayExclusive.minusDays(1);
+                endDayExclusive = tmp.plusDays(1);
+            }
 
+            return new LocalDateTime[]{ startDay.atStartOfDay(), endDayExclusive.atStartOfDay() };
+        }
         // ════════════════════════════════════════════════════════════
         // ── FLOW → SQL PATTERN  (moved here from repository) ───────
         // ════════════════════════════════════════════════════════════
@@ -556,11 +602,11 @@
 
 
 
-            // buildMetrics() के शुरू में:
-            System.out.println("=== DATE RANGE DEBUG ===");
-            System.out.println("from: " + from);
-            System.out.println("to: " + to);
-            System.out.println("========================");
+//            // buildMetrics() के शुरू में:
+//            System.out.println("=== DATE RANGE DEBUG ===");
+//            System.out.println("from: " + from);
+//            System.out.println("to: " + to);
+//            System.out.println("========================");
 
 
             // ── "Opens" aur "Clicks" genuinely messages table se ──

@@ -205,20 +205,51 @@ public class DashboardDataRepository {
      * @param stepPattern SQL LIKE pattern for current_step
      * @return map keys: total, active, replied, catalogue, completed
      */
+//    public Map<String, Long> getSessionMetrics(String stepPattern, LocalDateTime from, LocalDateTime to) {
+//        Map<String, Long> result = defaultSessionMetrics();
+//        try {
+//            String sql =
+//                    "SELECT " +
+//                            "  COUNT(*) AS total, " +
+//                            "  SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS active_count, " +
+//                            "  SUM(CASE WHEN current_step NOT LIKE '%_CONFIRMATION_SENT' " +
+//                            "           AND current_step NOT LIKE '%_TEMPLATE_SENT' THEN 1 ELSE 0 END) AS replied_count, " +
+//                            "  SUM(CASE WHEN current_step LIKE '%CATALOGUE%' THEN 1 ELSE 0 END) AS catalogue_count, " +
+//                            "  SUM(CASE WHEN current_step LIKE '%COMPLETED%' THEN 1 ELSE 0 END) AS completed_count " +
+//                            "FROM bot_sessions " +
+//                            "WHERE current_step LIKE ? " +
+//                            "  AND last_activity >= ? AND last_activity < ?";
+//
+//            jdbcTemplate.query(sql, new Object[]{stepPattern, from, to}, rs -> {
+//                result.put("total",     rs.getLong("total"));
+//                result.put("active",    rs.getLong("active_count"));
+//                result.put("replied",   rs.getLong("replied_count"));
+//                result.put("catalogue", rs.getLong("catalogue_count"));
+//                result.put("completed", rs.getLong("completed_count"));
+//            });
+//        } catch (Exception e) {
+//            log.warn("getSessionMetrics failed: {}", e.getMessage());
+//        }
+//        return result;
+//    }
+
+
+
     public Map<String, Long> getSessionMetrics(String stepPattern, LocalDateTime from, LocalDateTime to) {
         Map<String, Long> result = defaultSessionMetrics();
         try {
             String sql =
                     "SELECT " +
-                            "  COUNT(*) AS total, " +
+                            "  COUNT(DISTINCT phone) AS total, " +
                             "  SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS active_count, " +
                             "  SUM(CASE WHEN current_step NOT LIKE '%_CONFIRMATION_SENT' " +
                             "           AND current_step NOT LIKE '%_TEMPLATE_SENT' THEN 1 ELSE 0 END) AS replied_count, " +
                             "  SUM(CASE WHEN current_step LIKE '%CATALOGUE%' THEN 1 ELSE 0 END) AS catalogue_count, " +
-                            "  SUM(CASE WHEN current_step LIKE '%COMPLETED%' THEN 1 ELSE 0 END) AS completed_count " +
+                            "  SUM(CASE WHEN current_step LIKE '%STORE_VISIT%' " +
+                            "        OR current_step LIKE '%CALLBACK%' THEN 1 ELSE 0 END) AS completed_count " +
                             "FROM bot_sessions " +
                             "WHERE current_step LIKE ? " +
-                            "  AND last_activity >= ? AND last_activity < ?";
+                            "  AND session_start >= ? AND session_start < ?";
 
             jdbcTemplate.query(sql, new Object[]{stepPattern, from, to}, rs -> {
                 result.put("total",     rs.getLong("total"));
@@ -965,13 +996,31 @@ public class DashboardDataRepository {
 
 
 
+//    public long countBroadCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
+//        String sql =
+//                "SELECT COUNT(DISTINCT phone) FROM bot_sessions " +
+//                        "WHERE current_step LIKE ? " +
+//                        "AND (" +
+//                        "    current_step LIKE '%CAROUSEL%'" +
+//                        " OR current_step LIKE '%CATALOGUE%'" +
+//                        " OR current_step LIKE '%OFFER%'" +
+//                        " OR current_step LIKE '%STORE_VISIT%'" +
+//                        " OR current_step LIKE '%CALLBACK%'" +
+//                        ") " +
+//                        "AND last_activity >= ? AND last_activity < ?";
+//
+//        Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
+//        return c != null ? c : 0L;
+//    }
+
+
+
     public long countBroadCompletedFlows(String stepPattern, LocalDateTime from, LocalDateTime to) {
         String sql =
                 "SELECT COUNT(DISTINCT phone) FROM bot_sessions " +
                         "WHERE current_step LIKE ? " +
                         "AND (" +
-                        "    current_step LIKE '%CAROUSEL%'" +
-                        " OR current_step LIKE '%CATALOGUE%'" +
+                        "    current_step LIKE '%CATALOGUE%'" +
                         " OR current_step LIKE '%OFFER%'" +
                         " OR current_step LIKE '%STORE_VISIT%'" +
                         " OR current_step LIKE '%CALLBACK%'" +
@@ -981,4 +1030,10 @@ public class DashboardDataRepository {
         Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
         return c != null ? c : 0L;
     }
+
+
+
+
+
+
 }
