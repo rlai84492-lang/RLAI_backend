@@ -57,7 +57,7 @@
 // ✅ NAYA (frontend wali exact keys):
         private String flowToTemplatePattern(String flow) {
             return switch (flow) {
-                case "bday_t10"  -> "tw_bday_t";
+                case "bday_t10"  -> "wot_t10_bday";
                 case "bday_t0"   -> "tw_bday";
                 case "anniv_t10" -> "tw_anniv_t";
                 case "anniv_t0"  -> "tw_anniv";
@@ -77,7 +77,7 @@
 
 //            log.info("Dashboard → flow={} range={} from={} to={}", flow, range, from, to);
 
-            // buildMetrics() के शुरू में:
+
             System.out.println("=== DATE RANGE DEBUG ===");
             System.out.println("from: " + from);
             System.out.println("to: " + to);
@@ -90,7 +90,7 @@
             Map<String, Long> lm = repo.getLeadMetrics(flow, pattern, from, to);
 
 
-            // ✅ NAYA (ek variable banao, dono mein use karo):
+
             String tpl = flowToTemplatePattern(flow);
             long delivered = repo.countDeliveredMessages(tpl, from, to);
             long sent      = repo.countSentMessages(tpl, from, to);
@@ -602,11 +602,7 @@
 
 
 
-//            // buildMetrics() के शुरू में:
-//            System.out.println("=== DATE RANGE DEBUG ===");
-//            System.out.println("from: " + from);
-//            System.out.println("to: " + to);
-//            System.out.println("========================");
+
 
 
             // ── "Opens" aur "Clicks" genuinely messages table se ──

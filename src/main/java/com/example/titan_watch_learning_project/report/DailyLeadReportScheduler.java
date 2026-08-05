@@ -33,10 +33,10 @@ public class DailyLeadReportScheduler {
     @Value("${report.email.enabled:false}")
     private boolean reportEnabled;
 
-//    private static final String ALERT_RECIPIENTS =
-//            "niraj.singh@rightleft.ai,subramaniam.mani@rightleft.ai,samarthdevlibtech@gmail.com";
+    private static final String ALERT_RECIPIENTS =
+            "niraj.singh@rightleft.ai,subramaniam.mani@rightleft.ai,samarthdevli55@gmail.com";
 
-    private static final String ALERT_RECIPIENTS = "samarthdevlibtech@gmail.com";
+//    private static final String ALERT_RECIPIENTS = "samarthdevli55@gmail.com";
 
     @Scheduled(cron = "${report.email.cron:0 0 17 * * *}")
     public void sendDailyLeadReport() {
@@ -55,7 +55,10 @@ public class DailyLeadReportScheduler {
             log.info("Daily lead report job started...");
 
             // ✅ PRODUCTION — today's leads only
-            LocalDateTime startOfDay = AppTime.today().atStartOfDay();
+//            LocalDateTime startOfDay = AppTime.today().atStartOfDay();
+            // ✅ CORRECT — kal ka poora din (midnight to midnight)
+            LocalDateTime startOfDay = AppTime.today().minusDays(1).atStartOfDay(); // 16 July 00:00
+            LocalDateTime endOfDay   = AppTime.today().atStartOfDay();               // 17 July 00:00
 
             // ❌ TESTING ONLY — uncomment to test with past data
 //             LocalDateTime startOfDay = LocalDate.now().minusDays(7).atStartOfDay();
@@ -68,7 +71,7 @@ public class DailyLeadReportScheduler {
 //                throw new RuntimeException("TEST FAILURE — 1=0 condition triggered");
 //            }
 
-            LocalDateTime endOfDay = AppTime.now();
+//            LocalDateTime endOfDay = AppTime.now();
 
 //            List<Lead> todaysLeads = leadRepository.findByCreatedAtBetween(startOfDay, endOfDay);
             List<Lead> rawLeads = leadRepository.findByCreatedAtBetween(startOfDay, endOfDay);

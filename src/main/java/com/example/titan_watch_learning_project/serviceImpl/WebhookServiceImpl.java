@@ -1,7 +1,4 @@
-
-
 package com.example.titan_watch_learning_project.serviceImpl;
-
 import com.example.titan_watch_learning_project.entity.Customer;
 import com.example.titan_watch_learning_project.entity.Message;
 import com.example.titan_watch_learning_project.repository.BotSessionRepository;
@@ -288,42 +285,6 @@ public class WebhookServiceImpl {
 
         return normalized;
     }
-//    private void handleDeliveryEvent(JsonNode root) {
-//        String status     = root.path("notificationAttributes").path("status").asText("");
-//        String reason     = root.path("notificationAttributes").path("reason").asText("");
-//        String code       = root.path("notificationAttributes").path("code").asText("");
-//        String to         = root.path("recipient").path("to").asText("");
-//        String mid        = root.path("events").path("mid").asText("");
-//        String templateId = root.path("templateId").asText("");
-//
-//        log.info("Delivery event: to={} status={} reason={} code={} mid={} templateId={}",
-//                to, status, reason, code, mid, templateId);
-//
-//        // ── YE NAYA BLOCK ADD KARO — Outbound message save/update karo ──
-//        saveOrUpdateOutboundMessage(to, mid, status, templateId);
-//
-//        // ── AUTO SESSION FROM TEMPLATE ────────────────────────────
-//        // Jab template delivered ya sent hua
-//        // → Session auto-create karo agar exist nahi karta
-//        if (("delivered".equalsIgnoreCase(status) || "sent".equalsIgnoreCase(status))
-//                && !to.isBlank()) {
-//
-//            String step = switch (templateId) {
-//                case "tw_bday_t"  -> "BIRTHDAY_T10_CONFIRMATION_SENT";
-//                case "tw_bday"    -> "BIRTHDAY_TDAY_TEMPLATE_SENT";
-//                case "tw_anniv_t" -> "ANNIVERSARY_T10_CONFIRMATION_SENT";
-//                case "tw_anniv"   -> "ANNIVERSARY_TDAY_TEMPLATE_SENT";
-//                default           -> null;
-//            };
-//
-//            if (step != null) {
-//                autoCreateSessionIfNeeded(to, step, templateId);
-//            }
-//        }
-//        // ─────────────────────────────────────────────────────────
-//    }
-
-
 
 
     private void handleDeliveryEvent(JsonNode root) {
@@ -342,7 +303,7 @@ public class WebhookServiceImpl {
         //         to saveOrUpdateOutboundMessage bhi mat karo aur return kar do.
         //         Pehle step resolve neeche tha (if block ke andar), ab upar hai.
         String step = switch (templateId) {
-            case "tw_bday_t"  -> "BIRTHDAY_T10_CONFIRMATION_SENT";
+            case "tw_bday_t", "wot_t10_bday"  -> "BIRTHDAY_T10_CONFIRMATION_SENT";
             case "tw_bday"    -> "BIRTHDAY_TDAY_TEMPLATE_SENT";
             case "tw_anniv_t" -> "ANNIVERSARY_T10_CONFIRMATION_SENT";
             case "tw_anniv"   -> "ANNIVERSARY_TDAY_TEMPLATE_SENT";

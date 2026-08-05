@@ -29,6 +29,13 @@ public class WebhookController {
     @Value("${webhook.forward.url:}")
     private String forwardUrl;
 
+    // ── Dev forward ───────────────────────────────────────────
+    @Value("${dev.forward.enabled:false}")
+    private boolean devForwardEnabled;
+
+    @Value("${dev.forward.url:}")
+    private String devForwardUrl;
+
     private final Map<String, Long> recentPayloads = new ConcurrentHashMap<>();
 
     @GetMapping("/health")
@@ -37,7 +44,13 @@ public class WebhookController {
     }
 
     @PostMapping({"", "/"})
-    public ResponseEntity<String> receiveWebhook(@RequestBody String payload) {
+    public ResponseEntity<String> receiveWebhook(@RequestBody String payload,jakarta.servlet.http.HttpServletRequest request) {
+
+        String xff    = request.getHeader("X-Forwarded-For");
+        String realIp = request.getHeader("X-Real-IP");
+        log.info("Webhook SOURCE — X-Forwarded-For={} | X-Real-IP={}", xff, realIp);   // ★ NAYA
+
+        log.info("Webhook hit — payload length: {}", payload == null ? 0 : payload.length());
         log.info("Webhook hit — payload length: {}", payload == null ? 0 : payload.length());
 
         if (payload == null || payload.isBlank()) {
@@ -56,20 +69,8 @@ public class WebhookController {
             return ResponseEntity.ok("Duplicate ignored");
         }
 
-        /*
-         * Forward mode:
-         * Sirf local/ngrok testing ke liye.
-         */
-        if (forwardEnabled && forwardUrl != null && !forwardUrl.isBlank()) {
-            CompletableFuture.runAsync(() -> forwardToLocal(payload));
-            return ResponseEntity.ok("Forwarding accepted");
-        }
 
-        /*
-         * Production mode:
-         * Karix ko turant OK return kar do,
-         * actual processing background mein hoga.
-         */
+        // Process — HAMESHA chalega
         CompletableFuture.runAsync(() -> {
             try {
                 webhookService.handleWebhookEvent(payload);
@@ -78,9 +79,36 @@ public class WebhookController {
             }
         });
 
+// Dev forward — ALAG SE, process ko block nahi karta
+        if (devForwardEnabled && devForwardUrl != null && !devForwardUrl.isBlank()) {
+            CompletableFuture.runAsync(() -> forwardToDev(payload));
+        }
+
+// Legacy forward flag (agar use ho raha ho)
+        if (forwardEnabled && forwardUrl != null && !forwardUrl.isBlank()) {
+            CompletableFuture.runAsync(() -> forwardToLocal(payload));
+        }
+
         return ResponseEntity.ok("OK");
     }
+    // forwardToLocal() ke paas ek naya method add karo:
+    private void forwardToDev(String payload) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
 
+            HttpEntity<String> request = new HttpEntity<>(payload, headers);
+
+            ResponseEntity<String> response =
+                    restTemplate.postForEntity(devForwardUrl, request, String.class);
+
+            log.info("Forwarded to dev ✅ url={} status={}",
+                    devForwardUrl, response.getStatusCode());
+
+        } catch (Exception e) {
+            log.warn("Dev forward failed: {}", e.getMessage());
+        }
+    }
     private boolean isDuplicatePayload(String payloadHash) {
         long now = System.currentTimeMillis();
         Long lastSeen = recentPayloads.get(payloadHash);
