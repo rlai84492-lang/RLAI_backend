@@ -146,6 +146,7 @@ public class WebhookServiceImpl {
             }
         }
 
+
         // Attachment messages: image, video, audio, document
         else if ("ATTACHMENT".equalsIgnoreCase(contentType)) {
             String attachmentType = msgNode.path("attachmentType").asText("attachment");
