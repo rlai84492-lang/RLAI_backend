@@ -52,8 +52,12 @@ public class DobRevisionServiceImpl implements DobRevisionService {
         // ── Breakdown for the count boxes ────────────────────────────
         long pendingDob  = pending.stream().filter(r -> "Birthday".equals(r.get("flow"))).count();
         long pendingAnniv = pending.stream().filter(r -> "Anniversary".equals(r.get("flow"))).count();
-        long filledDob    = filled.stream().filter(r -> r.get("dateOfBirth") != null).count();
-        long filledAnniv  = filled.stream().filter(r -> r.get("anniversaryDate") != null).count();
+//        long filledDob    = filled.stream().filter(r -> r.get("dateOfBirth") != null).count();
+//        long filledAnniv  = filled.stream().filter(r -> r.get("anniversaryDate") != null).count();
+
+
+        long filledDob    = filled.stream().filter(r -> "DOB".equals(r.get("revisionType"))).count();
+        long filledAnniv  = filled.stream().filter(r -> "ANNIVERSARY".equals(r.get("revisionType"))).count();
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("pending",          pending);

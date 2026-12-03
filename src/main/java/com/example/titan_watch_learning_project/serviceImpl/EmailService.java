@@ -35,7 +35,7 @@ public class EmailService {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
-                helper.setFrom("samarthdevlibtech@gmail.com");
+                helper.setFrom("titanworldmail@gmail.com");
 //                helper.setFrom("Bela@rightleft.ai");
 
                 helper.setTo(recipient.trim());

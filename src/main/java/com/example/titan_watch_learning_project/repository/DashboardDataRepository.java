@@ -839,6 +839,26 @@ public class DashboardDataRepository {
     }
 
 
+//    public long countButtonClicks(String stepPattern, LocalDateTime from, LocalDateTime to) {
+//        try {
+//            String sql =
+//                    "SELECT COUNT(DISTINCT m.phone) FROM messages m " +
+//                            "WHERE m.direction = 'INBOUND' " +
+//                            "  AND m.message_type = 'BUTTON' " +
+//                            "  AND m.step_name LIKE ? " +
+//                            "  AND m.sent_at >= ? AND m.sent_at < ?";
+//            Long c = jdbcTemplate.queryForObject(sql, Long.class, stepPattern, from, to);
+//            return c != null ? c : 0L;
+//        } catch (Exception e) {
+//            log.warn("countButtonClicks failed: {}", e.getMessage());
+//            return 0L;
+//        }
+//    }
+//
+
+
+
+
 
     // ════════════════════════════════════════════════════════════
     // ── DOB / DATE REVISION REQUESTS ────────────────────────────
